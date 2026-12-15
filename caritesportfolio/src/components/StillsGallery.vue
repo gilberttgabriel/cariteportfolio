@@ -110,7 +110,8 @@ export default {
     updateFirstOffset() {
       const first = this.$refs.covers && this.$refs.covers[0]
       const content = first && first.querySelector('.stills-cover-wrap')
-      if (content) this.firstSpace = Math.max(30, Math.round((window.innerHeight - content.getBoundingClientRect().height) / 2))
+      const minTop = window.innerWidth <= 700 ? 30 : 24
+      if (content) this.firstSpace = Math.max(minTop, Math.round((window.innerHeight - content.getBoundingClientRect().height) / 2))
     },
     onEnter(i, event) {
       if (event.pointerType === 'touch') return
@@ -171,7 +172,7 @@ export default {
 
 /* Columna centrada y simétrica, casi de borde a borde. --w: ancho */
 .stills-column {
-  --w: min(1680px, calc(100vw - 2 * clamp(8px, 1vw, 20px)), 163.4vh);
+  --w: min(calc(100vw - 2 * clamp(16px, 3vw, 48px)), calc(225vh - 168.75px));
   width: var(--w);
   margin: 0 auto;
   display: flex;
@@ -186,7 +187,7 @@ export default {
 
 .stills-caption {
   margin: 0;
-  padding: 0;
+  padding: 0 0 0 16px;
   white-space: pre-line;
   font-family: 'Spectral', Georgia, 'Times New Roman', serif;
   font-size: clamp(12px, 0.9vw, 16px);
@@ -205,6 +206,10 @@ export default {
   grid-template-rows: auto auto 30px;
 }
 
+.stills-project:first-child .stills-space:first-child {
+  min-height: 24px;
+}
+
 /* Portada en blanco y negro. Con el cursor (o al pasar por el centro de la
    pantalla en celular) se revela a color. */
 .stills-cover-wrap {
@@ -219,8 +224,8 @@ export default {
   position: relative;
   display: block;
   width: 100%;
-  aspect-ratio: 1.9 / 1;
-  max-height: 86vh;
+  aspect-ratio: 2.25 / 1;
+  max-height: calc(100vh - 75px);
   padding: 0;
   border: 0;
   background: #000000;
@@ -278,6 +283,7 @@ export default {
   display: block;
   pointer-events: none;
   margin-top: clamp(10px, 1.4vw, 18px);
+  padding-left: 16px;
   font-family: 'Spectral', Georgia, 'Times New Roman', serif;
   font-weight: 400;
   font-size: clamp(12px, 0.9vw, 16px);
@@ -312,6 +318,10 @@ export default {
     --w: 100vw;
   }
 
+  .stills-project:first-child .stills-space:first-child {
+    min-height: 30px;
+  }
+
   .stills-cover {
     aspect-ratio: 3 / 5;
     max-height: calc(100vh - 120px);
@@ -319,7 +329,6 @@ export default {
 
   .stills-name,
   .stills-caption {
-    padding-left: 16px;
     font-size: 13px;
     line-height: 1;
   }
