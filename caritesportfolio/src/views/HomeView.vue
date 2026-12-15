@@ -74,8 +74,8 @@ export default {
         { label: '©SN 2026', kind: 'credit', x: 50, y: 64.5, center: true, m: [50, 52] },
         // Secciones
         { label: 'Manifiesto', kind: 'link', to: '/bio', x: 6.9, y: 68.1, m: [6, 60.5] },
-        { label: 'Stills', kind: 'link', to: '/fotos', x: 26.3, y: 75.6, m: [6, 68] },
-        { label: 'Cinematography / DoP', kind: 'link', to: '/direct', x: 66, y: 80.6, m: [96, 75.5, 'r'] },
+        { label: 'Cinematography / DoP', kind: 'link', to: '/fotos', x: 26.3, y: 75.6, m: [6, 68] },
+        { label: 'stills', kind: 'link', to: '/direct', x: 66, y: 80.6, m: [96, 75.5, 'r'] },
         { label: 'Contact', kind: 'link', to: '/contacto', x: 82.9, y: 88.5, m: [94, 83, 'r'] },
         // Poema chico, abajo a la izquierda
         { label: 'revisitando', kind: 'small', x: 2.8, y: 92, m: [6, 90] },
