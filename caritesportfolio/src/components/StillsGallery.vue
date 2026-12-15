@@ -28,24 +28,58 @@
         >
           <div class="stills-media">
             <div class="stills-cover">
-              <HoverHlsVideo class="stills-cover-img" :playback-id="project.playbackId" :active="i === active" :sound-enabled="soundOn === i" />
+              <HoverHlsVideo
+                class="stills-cover-img"
+                :playback-id="project.playbackId"
+                :active="i === active"
+                :sound-enabled="soundOn === i"
+                @timeupdate="onProgress(i, $event)"
+                @durationchange="onProgress(i, $event)"
+                @loadedmetadata="onProgress(i, $event)"
+                @emptied="onProgress(i, $event)"
+                @play="playing[i] = true"
+                @pause="playing[i] = false"
+                @webkitendfullscreen="onNativeFullscreenEnd(i)"
+              />
             </div>
-            <button
-              type="button"
-              class="stills-sound"
-              :aria-label="soundOn === i ? 'Silenciar video' : 'Activar sonido del video'"
-              :aria-pressed="soundOn === i"
-              @focus="onFocus(i)"
-              @blur="onBlur(i)"
-              @click="toggleSound(i)"
-            >
-              <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-                <path d="M5 12.5h5.2l6-5.2v17.4l-6.1-5.1H5z" />
-                <path v-if="soundOn === i" d="M21 11.2c2.2 2.1 2.3 7.4 0 9.7m3.3-13c4 4.1 4.1 12.1-.1 16.2" />
-                <path v-else d="m21 12 7 9m0-9-7 9" />
-              </svg>
-              <span>{{ soundOn === i ? 'silenciar' : 'sonido' }}</span>
-            </button>
+            <div class="stills-controls" role="group" :aria-label="'Controles de ' + project.name" @focusin="onFocus(i)" @focusout="onBlur(i)">
+              <button type="button" class="stills-control" :aria-label="playing[i] ? 'Pausar video' : 'Reproducir video'" :disabled="!times[i].duration" @click="togglePlayback(i)">
+                {{ playing[i] ? 'Ⅱ' : '▷' }}
+              </button>
+              <button type="button" class="stills-control stills-skip" aria-label="Retroceder 10 segundos" :disabled="!times[i].duration" @click="seekBy(i, -10)">↶10</button>
+              <input
+                class="stills-seek"
+                type="range"
+                min="0"
+                :max="times[i].duration || 1"
+                step="0.1"
+                :value="times[i].currentTime"
+                :disabled="!times[i].duration"
+                :aria-label="'Posición de ' + project.name"
+                @input="seekTo(i, $event.target.value)"
+              >
+              <button type="button" class="stills-control stills-skip" aria-label="Adelantar 10 segundos" :disabled="!times[i].duration" @click="seekBy(i, 10)">10↷</button>
+              <span class="stills-time">{{ formatTime(times[i].currentTime) }} / {{ formatTime(times[i].duration) }}</span>
+              <button
+                type="button"
+                class="stills-sound"
+                :aria-label="soundOn === i ? 'Silenciar video' : 'Activar sonido del video'"
+                :aria-pressed="soundOn === i"
+                @click="toggleSound(i)"
+              >
+                <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+                  <path d="M5 12.5h5.2l6-5.2v17.4l-6.1-5.1H5z" />
+                  <path v-if="soundOn === i" d="M21 11.2c2.2 2.1 2.3 7.4 0 9.7m3.3-13c4 4.1 4.1 12.1-.1 16.2" />
+                  <path v-else d="m21 12 7 9m0-9-7 9" />
+                </svg>
+                <span>{{ soundOn === i ? 'silenciar' : 'sonido' }}</span>
+              </button>
+              <button type="button" class="stills-fullscreen" :aria-label="fullscreen === i ? 'Salir de pantalla completa' : 'Pantalla completa'" :disabled="!times[i].duration" @click="openFullscreen(i)">
+                <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+                  <path d="M5 12V5h7M20 5h7v7M27 20v7h-7M12 27H5v-7" />
+                </svg>
+              </button>
+            </div>
           </div>
           <span class="stills-name">{{ project.name }}</span>
           <p class="stills-caption">{{ project.text }}</p>
@@ -87,7 +121,16 @@ export default {
   name: 'StillsGallery',
   components: { HoverHlsVideo },
   data() {
-    return { projects: PROJECTS, active: -1, hovered: -1, soundOn: -1, firstSpace: 30 }
+    return {
+      projects: PROJECTS,
+      active: -1,
+      hovered: -1,
+      fullscreen: -1,
+      soundOn: -1,
+      firstSpace: 30,
+      playing: PROJECTS.map(() => false),
+      times: PROJECTS.map(() => ({ currentTime: 0, duration: 0 }))
+    }
   },
   mounted() {
     this.touch = window.matchMedia(TOUCH_QUERY)
@@ -96,6 +139,7 @@ export default {
       this.onScroll()
     }
     window.addEventListener('resize', this.onResize)
+    document.addEventListener('fullscreenchange', this.onFullscreenChange)
     // La página que se desplaza es la de la sección (contenedor de arriba):
     // se escucha el scroll en fase de captura para enterarse igual
     document.addEventListener('scroll', this.onResize, { capture: true, passive: true })
@@ -104,6 +148,7 @@ export default {
   beforeUnmount() {
     cancelAnimationFrame(this.frame)
     window.removeEventListener('resize', this.onResize)
+    document.removeEventListener('fullscreenchange', this.onFullscreenChange)
     document.removeEventListener('scroll', this.onResize, { capture: true })
   },
   methods: {
@@ -121,6 +166,7 @@ export default {
     onLeave(i, event) {
       if (event.pointerType === 'touch' || this.hovered !== i) return
       this.hovered = -1
+      if (this.fullscreen === i) return
       if (this.active === i) this.active = -1
       if (this.soundOn === i) this.soundOn = -1
       if (this.touch.matches) this.onScroll()
@@ -128,8 +174,90 @@ export default {
     onFocus(i) {
       if (!this.touch.matches) this.active = i
     },
-    onBlur(i) {
+    onBlur(i, event) {
+      if (event && event.currentTarget.contains(event.relatedTarget)) return
+      if (this.fullscreen === i) return
       if (!this.touch.matches && this.hovered !== i && this.active === i) this.active = -1
+    },
+    videoAt(i) {
+      return this.$refs.covers?.[i]?.querySelector('video')
+    },
+    onProgress(i, event) {
+      const video = event.target
+      this.times[i] = {
+        currentTime: Number.isFinite(video.currentTime) ? video.currentTime : 0,
+        duration: Number.isFinite(video.duration) ? video.duration : 0
+      }
+    },
+    seekTo(i, value) {
+      const video = this.videoAt(i)
+      if (!video || !Number.isFinite(video.duration)) return
+      video.currentTime = Math.max(0, Math.min(video.duration, Number(value)))
+      this.onProgress(i, { target: video })
+    },
+    seekBy(i, seconds) {
+      const video = this.videoAt(i)
+      if (video) this.seekTo(i, video.currentTime + seconds)
+    },
+    togglePlayback(i) {
+      const video = this.videoAt(i)
+      if (!video) return
+      if (video.paused) video.play().catch(() => {})
+      else video.pause()
+    },
+    formatTime(seconds) {
+      const time = Number.isFinite(seconds) ? Math.floor(seconds) : 0
+      return `${Math.floor(time / 60)}:${String(time % 60).padStart(2, '0')}`
+    },
+    async openFullscreen(i) {
+      const media = this.$refs.covers?.[i]?.querySelector('.stills-media')
+      const video = this.videoAt(i)
+      if (!media || !video) return
+      if (document.fullscreenElement === media) {
+        await document.exitFullscreen()
+        return
+      }
+      this.active = i
+      this.fullscreen = i
+      try {
+        const nativeIos = /iPad|iPhone|iPod/.test(navigator.userAgent) && video.webkitEnterFullscreen
+        if (nativeIos) {
+          video.controls = true
+          video.removeAttribute('aria-hidden')
+          video.webkitEnterFullscreen()
+        } else if (media.requestFullscreen) await media.requestFullscreen()
+        else if (video.webkitEnterFullscreen) {
+          video.controls = true
+          video.removeAttribute('aria-hidden')
+          video.webkitEnterFullscreen()
+        }
+        else this.finishFullscreen()
+      } catch {
+        video.controls = false
+        video.setAttribute('aria-hidden', 'true')
+        this.finishFullscreen()
+      }
+    },
+    onFullscreenChange() {
+      if (!document.fullscreenElement) this.finishFullscreen()
+    },
+    onNativeFullscreenEnd(i) {
+      const video = this.videoAt(i)
+      if (video) {
+        video.controls = false
+        video.setAttribute('aria-hidden', 'true')
+      }
+      this.finishFullscreen()
+    },
+    finishFullscreen() {
+      if (this.fullscreen === -1) return
+      this.fullscreen = -1
+      if (this.hovered !== -1) this.active = this.hovered
+      else if (this.touch.matches) this.onScroll()
+      else {
+        this.active = -1
+        this.soundOn = -1
+      }
     },
     toggleSound(i) {
       this.active = i
@@ -139,7 +267,7 @@ export default {
     onScroll() {
       // En computadora no hace falta (el color va con el cursor): no se hace
       // ningún trabajo durante el scroll
-      if (!this.touch.matches || this.hovered !== -1) return
+      if (!this.touch.matches || this.hovered !== -1 || this.fullscreen !== -1) return
       if (this.frame) return
       this.frame = requestAnimationFrame(() => {
         this.frame = null
@@ -232,27 +360,90 @@ export default {
   overflow: hidden;
 }
 
-.stills-sound {
+.stills-controls {
   position: absolute;
-  right: clamp(10px, 2vw, 20px);
-  bottom: clamp(10px, 2vw, 20px);
-  z-index: 1;
+  left: clamp(8px, 1.5vw, 18px);
+  right: clamp(8px, 1.5vw, 18px);
+  bottom: clamp(8px, 1.5vw, 18px);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: clamp(3px, 0.8vw, 10px);
+  padding: 4px 6px;
+  background: rgba(0, 0, 0, 0.38);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+
+.stills-project.is-active .stills-controls,
+.stills-controls:focus-within,
+.stills-media:fullscreen .stills-controls {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.stills-controls button {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  padding: 2px 5px;
+  justify-content: center;
+  flex: 0 0 auto;
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0 2px;
   border: 0;
   background: transparent;
   color: #fff;
   font-family: 'Reenie Beanie', 'Bradley Hand', cursive;
-  font-size: clamp(20px, 2vw, 28px);
+  font-size: clamp(20px, 2vw, 26px);
   line-height: 1;
   text-shadow: 0 1px 3px #000, 0 0 6px #000;
   cursor: pointer;
+}
+
+.stills-controls button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.stills-controls button:focus-visible,
+.stills-seek:focus-visible {
+  outline: 2px dashed #fff;
+  outline-offset: 2px;
+}
+
+.stills-skip {
+  white-space: nowrap;
+}
+
+.stills-seek {
+  flex: 1 1 auto;
+  min-width: 36px;
+  margin: 0;
+  accent-color: #fff;
+  cursor: pointer;
+}
+
+.stills-seek:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.stills-time {
+  color: #fff;
+  font-family: 'Spectral', Georgia, serif;
+  font-size: 12px;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px #000;
+}
+
+.stills-sound {
+  gap: 3px;
   transform: rotate(-4deg);
 }
 
-.stills-sound svg {
+.stills-sound svg,
+.stills-fullscreen svg {
   width: 28px;
   height: 28px;
   fill: none;
@@ -263,9 +454,20 @@ export default {
   filter: drop-shadow(0 1px 2px #000);
 }
 
-.stills-sound:focus-visible {
-  outline: 2px dashed currentColor;
-  outline-offset: 3px;
+.stills-media:fullscreen {
+  width: 100vw;
+  height: 100vh;
+  background: #000;
+}
+
+.stills-media:fullscreen .stills-cover {
+  height: 100%;
+  max-height: none;
+  aspect-ratio: auto;
+}
+
+.stills-media:fullscreen .stills-cover-img {
+  object-fit: contain;
 }
 
 .stills-cover-img {
@@ -331,6 +533,11 @@ export default {
   .stills-caption {
     font-size: 13px;
     line-height: 1;
+  }
+
+  .stills-time,
+  .stills-sound span {
+    display: none;
   }
 }
 </style>
