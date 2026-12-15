@@ -104,6 +104,7 @@ export default {
       // de contacto a medio ver
       scroller.scrollTop = scroller.scrollHeight - scroller.clientHeight - zone.offsetHeight / 2
     }
+    // hola
     flow.returning = false
     if (!this.toContact) flow.cameFrom = null
     if (!zone) return

@@ -1,21 +1,17 @@
 <template>
-  <!-- Stills: proyectos en una columna simétrica, casi de borde a borde. Cada
-       portada está en blanco y negro; con
-       el cursor (o al quedar al centro de la pantalla en celular) se revela a
-       color con su nombre. Al hacer clic se despliegan las fotos del proyecto.
-       Entre portadas hay espacios en blanco reservados para ilustraciones -->
+  <!-- Los videos conservan el formato y la apertura de las portadas de Stills. -->
   <div class="stills">
     <div class="stills-column">
       <section
         v-for="(project, i) in projects"
-        :key="project.name"
+        :key="project.playbackId"
         ref="covers"
         :data-i="i"
         class="stills-project"
         :class="{ 'is-active': i === active, 'is-open': open === i }"
       >
         <!-- Espacio para ilustración, con notas a mano -->
-        <div class="stills-space">
+        <div class="stills-space" :style="i === 0 ? { height: firstSpace + 'px' } : null">
           <span
             v-for="(note, n) in project.notes"
             :key="n"
@@ -24,89 +20,97 @@
           >{{ note.text }}</span>
         </div>
 
-        <button
-          type="button"
-          class="stills-cover"
-          :aria-expanded="open === i"
-          :aria-label="'Ver ' + project.name"
-          @click="toggle(i)"
+        <div
+          class="stills-cover-wrap"
+          @pointerenter="onEnter(i, $event)"
+          @pointermove="onEnter(i, $event)"
+          @pointerleave="onLeave(i, $event)"
         >
-          <img class="stills-cover-img" :src="project.cover" :srcset="srcset(project.cover)" sizes="100vw" alt="" decoding="async">
-          <span class="stills-name">{{ project.name }}</span>
-        </button>
+          <button
+            type="button"
+            class="stills-cover"
+            :aria-expanded="open === i"
+            :aria-label="'Ver ' + project.name"
+            @focus="onFocus(i)"
+            @blur="onBlur(i)"
+            @click="toggle(i)"
+          >
+            <HoverHlsVideo class="stills-cover-img" :playback-id="project.playbackId" :active="i === active" :sound-enabled="soundOn === i" />
+            <span class="stills-name">{{ project.name }}</span>
+          </button>
+          <button
+            type="button"
+            class="stills-sound"
+            :aria-label="soundOn === i ? 'Silenciar video' : 'Activar sonido del video'"
+            :aria-pressed="soundOn === i"
+            @focus="onFocus(i)"
+            @click="toggleSound(i)"
+          >
+            <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+              <path d="M5 12.5h5.2l6-5.2v17.4l-6.1-5.1H5z" />
+              <path v-if="soundOn === i" d="M21 11.2c2.2 2.1 2.3 7.4 0 9.7m3.3-13c4 4.1 4.1 12.1-.1 16.2" />
+              <path v-else d="m21 12 7 9m0-9-7 9" />
+            </svg>
+            <span>{{ soundOn === i ? 'silenciar' : 'sonido' }}</span>
+          </button>
+        </div>
 
         <!-- Contenido desplegable -->
         <div class="stills-content">
           <div class="stills-content-inner">
-            <p class="stills-caption">{{ project.caption }}</p>
-            <div class="stills-photos">
-              <img v-for="src in project.photos" :key="src" :src="src" :srcset="srcset(src)" sizes="(max-width: 700px) 100vw, 33vw" alt="" loading="lazy" decoding="async">
-            </div>
+            <p class="stills-caption">{{ project.text }}</p>
           </div>
         </div>
-
+        <div class="stills-space"></div>
       </section>
-
-      <!-- Espacio final para ilustración -->
-      <div class="stills-space"></div>
     </div>
   </div>
 </template>
 
 <script>
-import { srcset } from '../images'
+import HoverHlsVideo from './media/HoverHlsVideo.vue'
 
-// Proyectos con imágenes de prueba de la carpeta public.
-// notes: textos a mano
-// en el espacio en blanco de arriba de cada portada (x, y en % de ese espacio)
+// Añadir aquí los siguientes videos con playbackId, nombre y texto.
 const PROJECTS = [
   {
-    name: 'CASABANA',
-    cover: '/direct/1.jpg',
-    caption: 'casabana · 2025 · 35mm',
-    photos: ['/direct/2.jpg', '/direct/3.jpg', '/direct/4.jpg'],
-    notes: [
-      { text: 'la casa de la abuela', x: 22, y: 48, r: -6 },
-      { text: 'toca el punto', x: 72, y: 62, r: 5 }
-    ]
+    name: 'terminal - Dani Venz (Video Oficial) 2026',
+    playbackId: 'uaL85Kf31yYj0202nActiyBrjC9SPMQPa82LPgV25ddDg',
+    text: 'Hice:\nDirección, Dirección de Fotografía, Edit & Color',
+    notes: []
   },
   {
-    name: 'MARIO',
-    cover: '/fotosimg.jpg',
-    caption: 'mario · retratos · 2024',
-    photos: ['/contactimg.jpg', '/redesimg.jpeg', '/bioimg.jpg'],
-    notes: [
-      { text: 'luz roja, de noche', x: 64, y: 28, r: 4 },
-      { text: 'él no quería posar', x: 10, y: 64, r: -4 }
-    ]
+    name: 'repartemeelpeso - Dani Venz 2026',
+    playbackId: 'f0202t8zdZuKb0202KTWdwpoGeQ00AiM1ew02901009OsVb84iM',
+    text: 'Hice:\nDirección, Dirección de Fotografía',
+    notes: []
   },
   {
-    name: 'LERO',
-    cover: '/directimg.jpg',
-    caption: 'lero · paisajes · 2025',
-    photos: ['/direct/4.jpg', '/fotosimg.jpg', '/direct/1.jpg'],
-    notes: [
-      { text: 'la montaña al amanecer', x: 8, y: 40, r: -7 },
-      { text: 'ver más ↓', x: 78, y: 70, r: 3 }
-    ]
+    name: 'Teaser V-11 Vindicta Studios 2026',
+    playbackId: '01900pGNYFOQXD19tCBhJ57xt26rZ4B004dUo48vJuHuFs',
+    text: 'Hice:\nDirección, Edit & Color',
+    notes: []
   }
 ]
 
-const TOUCH_QUERY = '(max-width: 700px), (hover: none)'
+const TOUCH_QUERY = '(hover: none)'
 
 export default {
   name: 'StillsGallery',
+  components: { HoverHlsVideo },
   data() {
-    return { projects: PROJECTS, active: -1, open: -1 }
+    return { projects: PROJECTS, active: -1, hovered: -1, open: -1, soundOn: -1, firstSpace: 30 }
   },
   mounted() {
     this.touch = window.matchMedia(TOUCH_QUERY)
-    this.onResize = () => this.onScroll()
+    this.onResize = () => {
+      this.updateFirstOffset()
+      this.onScroll()
+    }
     window.addEventListener('resize', this.onResize)
     // La página que se desplaza es la de la sección (contenedor de arriba):
     // se escucha el scroll en fase de captura para enterarse igual
     document.addEventListener('scroll', this.onResize, { capture: true, passive: true })
-    this.$nextTick(this.onScroll)
+    this.$nextTick(this.onResize)
   },
   beforeUnmount() {
     cancelAnimationFrame(this.frame)
@@ -114,7 +118,33 @@ export default {
     document.removeEventListener('scroll', this.onResize, { capture: true })
   },
   methods: {
-    srcset,
+    updateFirstOffset() {
+      const first = this.$refs.covers && this.$refs.covers[0]
+      const cover = first && first.querySelector('.stills-cover')
+      if (cover) this.firstSpace = Math.max(30, Math.round((window.innerHeight - cover.getBoundingClientRect().height) / 2))
+    },
+    onEnter(i, event) {
+      if (event.pointerType === 'touch') return
+      this.hovered = i
+      this.active = i
+    },
+    onLeave(i, event) {
+      if (event.pointerType === 'touch' || this.hovered !== i) return
+      this.hovered = -1
+      if (this.active === i) this.active = -1
+      if (this.soundOn === i) this.soundOn = -1
+      if (this.touch.matches) this.onScroll()
+    },
+    onFocus(i) {
+      if (!this.touch.matches) this.active = i
+    },
+    onBlur(i) {
+      if (!this.touch.matches && this.hovered !== i && this.active === i) this.active = -1
+    },
+    toggleSound(i) {
+      this.active = i
+      this.soundOn = this.soundOn === i ? -1 : i
+    },
     // Abre un proyecto (y cierra el que estuviera abierto)
     toggle(i) {
       this.open = this.open === i ? -1 : i
@@ -123,10 +153,7 @@ export default {
     onScroll() {
       // En computadora no hace falta (el color va con el cursor): no se hace
       // ningún trabajo durante el scroll
-      if (!this.touch.matches) {
-        this.active = -1
-        return
-      }
+      if (!this.touch.matches || this.hovered !== -1) return
       if (this.frame) return
       this.frame = requestAnimationFrame(() => {
         this.frame = null
@@ -135,12 +162,14 @@ export default {
         let bestDist = Infinity
         ;(this.$refs.covers || []).forEach((el) => {
           const box = el.querySelector('.stills-cover').getBoundingClientRect()
+          if (box.bottom <= 0 || box.top >= window.innerHeight) return
           const dist = Math.abs(box.top + box.height / 2 - middle)
           if (dist < bestDist) {
             bestDist = dist
             best = Number(el.dataset.i)
           }
         })
+        if (this.active !== best) this.soundOn = -1
         this.active = best
       })
     }
@@ -157,34 +186,44 @@ export default {
 
 /* Columna centrada y simétrica, casi de borde a borde. --w: ancho */
 .stills-column {
-  --w: calc(100vw - 2 * clamp(16px, 3vw, 48px));
+  --w: min(1040px, calc(100vw - 2 * clamp(16px, 3vw, 48px)), 152.888vh);
   width: var(--w);
   margin: 0 auto;
-  padding: clamp(40px, 6vh, 70px) 0 0;
   display: flex;
   flex-direction: column;
 }
 
-/* Espacio en blanco entre portadas, reservado para ilustraciones */
+/* Espacios iguales arriba y abajo de cada cuadro. */
 .stills-space {
   position: relative;
-  height: clamp(80px, 11vw, 170px);
+  min-height: 30px;
 }
 
 .stills-caption {
   margin: 0;
   padding: 18px 0 10px;
-  font-family: 'Reenie Beanie', 'Bradley Hand', cursive;
+  white-space: pre-line;
+  font-family: 'Spectral', Georgia, 'Times New Roman', serif;
   font-size: clamp(20px, 2.4vw, 34px);
   color: #1a1a1a;
 }
 
 .stills-project {
   position: relative;
+  display: grid;
+  grid-template-rows: 30px auto auto 30px;
+}
+
+.stills-project:first-child {
+  grid-template-rows: auto auto auto 30px;
 }
 
 /* Portada en blanco y negro. Con el cursor (o al pasar por el centro de la
    pantalla en celular) se revela a color con su nombre */
+.stills-cover-wrap {
+  position: relative;
+}
+
 .stills-cover {
   position: relative;
   display: block;
@@ -198,7 +237,46 @@ export default {
   overflow: hidden;
 }
 
+.stills-sound {
+  position: absolute;
+  right: clamp(10px, 2vw, 20px);
+  bottom: clamp(10px, 2vw, 20px);
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 5px;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font-family: 'Reenie Beanie', 'Bradley Hand', cursive;
+  font-size: clamp(20px, 2vw, 28px);
+  line-height: 1;
+  text-shadow: 0 1px 3px #000, 0 0 6px #000;
+  cursor: pointer;
+  transform: rotate(-4deg);
+}
+
+.stills-sound svg {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 1px 2px #000);
+}
+
+.stills-sound:focus-visible {
+  outline: 2px dashed currentColor;
+  outline-offset: 3px;
+}
+
 .stills-cover-img {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
   display: block;
   width: 100%;
   height: 100%;
@@ -208,6 +286,7 @@ export default {
 
 .stills-name {
   position: absolute;
+  pointer-events: none;
   left: 50%;
   top: 50%;
   translate: -50% -50%;
@@ -236,6 +315,7 @@ export default {
 /* Contenido desplegable: se abre hacia abajo (grid 0fr → 1fr) */
 .stills-content {
   display: grid;
+  min-height: 0;
   grid-template-rows: 0fr;
   transition: grid-template-rows 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -278,7 +358,7 @@ export default {
 /* Celular */
 @media (max-width: 700px) {
   .stills-column {
-    padding-top: 70px;
+    --w: min(94vw, 500px, 68.8vh);
   }
 
   .stills-cover {
