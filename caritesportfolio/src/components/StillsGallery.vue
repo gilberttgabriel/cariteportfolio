@@ -8,7 +8,7 @@
         ref="covers"
         :data-i="i"
         class="stills-project"
-        :class="{ 'is-active': i === active, 'is-open': open === i }"
+        :class="{ 'is-active': i === active }"
       >
         <!-- Espacio para ilustración, con notas a mano -->
         <div class="stills-space" :style="i === 0 ? { height: firstSpace + 'px' } : null">
@@ -26,40 +26,29 @@
           @pointermove="onEnter(i, $event)"
           @pointerleave="onLeave(i, $event)"
         >
-          <button
-            type="button"
-            class="stills-cover"
-            :aria-expanded="open === i"
-            :aria-label="'Ver ' + project.name"
-            @focus="onFocus(i)"
-            @blur="onBlur(i)"
-            @click="toggle(i)"
-          >
-            <HoverHlsVideo class="stills-cover-img" :playback-id="project.playbackId" :active="i === active" :sound-enabled="soundOn === i" />
-            <span class="stills-name">{{ project.name }}</span>
-          </button>
-          <button
-            type="button"
-            class="stills-sound"
-            :aria-label="soundOn === i ? 'Silenciar video' : 'Activar sonido del video'"
-            :aria-pressed="soundOn === i"
-            @focus="onFocus(i)"
-            @click="toggleSound(i)"
-          >
-            <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-              <path d="M5 12.5h5.2l6-5.2v17.4l-6.1-5.1H5z" />
-              <path v-if="soundOn === i" d="M21 11.2c2.2 2.1 2.3 7.4 0 9.7m3.3-13c4 4.1 4.1 12.1-.1 16.2" />
-              <path v-else d="m21 12 7 9m0-9-7 9" />
-            </svg>
-            <span>{{ soundOn === i ? 'silenciar' : 'sonido' }}</span>
-          </button>
-        </div>
-
-        <!-- Contenido desplegable -->
-        <div class="stills-content">
-          <div class="stills-content-inner">
-            <p class="stills-caption">{{ project.text }}</p>
+          <div class="stills-media">
+            <div class="stills-cover">
+              <HoverHlsVideo class="stills-cover-img" :playback-id="project.playbackId" :active="i === active" :sound-enabled="soundOn === i" />
+            </div>
+            <button
+              type="button"
+              class="stills-sound"
+              :aria-label="soundOn === i ? 'Silenciar video' : 'Activar sonido del video'"
+              :aria-pressed="soundOn === i"
+              @focus="onFocus(i)"
+              @blur="onBlur(i)"
+              @click="toggleSound(i)"
+            >
+              <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+                <path d="M5 12.5h5.2l6-5.2v17.4l-6.1-5.1H5z" />
+                <path v-if="soundOn === i" d="M21 11.2c2.2 2.1 2.3 7.4 0 9.7m3.3-13c4 4.1 4.1 12.1-.1 16.2" />
+                <path v-else d="m21 12 7 9m0-9-7 9" />
+              </svg>
+              <span>{{ soundOn === i ? 'silenciar' : 'sonido' }}</span>
+            </button>
           </div>
+          <span class="stills-name">{{ project.name }}</span>
+          <p class="stills-caption">{{ project.text }}</p>
         </div>
         <div class="stills-space"></div>
       </section>
@@ -98,7 +87,7 @@ export default {
   name: 'StillsGallery',
   components: { HoverHlsVideo },
   data() {
-    return { projects: PROJECTS, active: -1, hovered: -1, open: -1, soundOn: -1, firstSpace: 30 }
+    return { projects: PROJECTS, active: -1, hovered: -1, soundOn: -1, firstSpace: 30 }
   },
   mounted() {
     this.touch = window.matchMedia(TOUCH_QUERY)
@@ -120,8 +109,8 @@ export default {
   methods: {
     updateFirstOffset() {
       const first = this.$refs.covers && this.$refs.covers[0]
-      const cover = first && first.querySelector('.stills-cover')
-      if (cover) this.firstSpace = Math.max(30, Math.round((window.innerHeight - cover.getBoundingClientRect().height) / 2))
+      const content = first && first.querySelector('.stills-cover-wrap')
+      if (content) this.firstSpace = Math.max(30, Math.round((window.innerHeight - content.getBoundingClientRect().height) / 2))
     },
     onEnter(i, event) {
       if (event.pointerType === 'touch') return
@@ -144,10 +133,6 @@ export default {
     toggleSound(i) {
       this.active = i
       this.soundOn = this.soundOn === i ? -1 : i
-    },
-    // Abre un proyecto (y cierra el que estuviera abierto)
-    toggle(i) {
-      this.open = this.open === i ? -1 : i
     },
     // En celular, la portada más cercana al centro de la pantalla se revela
     onScroll() {
@@ -186,7 +171,7 @@ export default {
 
 /* Columna centrada y simétrica, casi de borde a borde. --w: ancho */
 .stills-column {
-  --w: min(1040px, calc(100vw - 2 * clamp(16px, 3vw, 48px)), 152.888vh);
+  --w: min(1680px, calc(100vw - 2 * clamp(8px, 1vw, 20px)), 163.4vh);
   width: var(--w);
   margin: 0 auto;
   display: flex;
@@ -201,26 +186,32 @@ export default {
 
 .stills-caption {
   margin: 0;
-  padding: 18px 0 10px;
+  padding: 0;
   white-space: pre-line;
   font-family: 'Spectral', Georgia, 'Times New Roman', serif;
-  font-size: clamp(20px, 2.4vw, 34px);
+  font-size: clamp(12px, 0.9vw, 16px);
+  line-height: 1;
+  text-align: left;
   color: #1a1a1a;
 }
 
 .stills-project {
   position: relative;
   display: grid;
-  grid-template-rows: 30px auto auto 30px;
+  grid-template-rows: 30px auto 30px;
 }
 
 .stills-project:first-child {
-  grid-template-rows: auto auto auto 30px;
+  grid-template-rows: auto auto 30px;
 }
 
 /* Portada en blanco y negro. Con el cursor (o al pasar por el centro de la
-   pantalla en celular) se revela a color con su nombre */
+   pantalla en celular) se revela a color. */
 .stills-cover-wrap {
+  position: relative;
+}
+
+.stills-media {
   position: relative;
 }
 
@@ -228,12 +219,11 @@ export default {
   position: relative;
   display: block;
   width: 100%;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 1.9 / 1;
   max-height: 86vh;
   padding: 0;
   border: 0;
   background: #000000;
-  cursor: pointer;
   overflow: hidden;
 }
 
@@ -285,62 +275,23 @@ export default {
 }
 
 .stills-name {
-  position: absolute;
-  pointer-events: none;
-  left: 50%;
-  top: 50%;
-  translate: -50% -50%;
-  font-family: 'Spectral', Georgia, serif;
-  font-weight: 700;
-  font-size: clamp(22px, 3.6vw, 56px);
-  letter-spacing: 0.04em;
-  color: #ffffff;
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
-  visibility: hidden;
-}
-
-/* Revelada: colores reales y nombre del proyecto, de golpe */
-.stills-cover:hover .stills-cover-img,
-.stills-project.is-active .stills-cover-img,
-.stills-project.is-open .stills-cover-img {
-  filter: none;
-}
-
-.stills-cover:hover .stills-name,
-.stills-project.is-active .stills-name,
-.stills-project.is-open .stills-name {
-  visibility: visible;
-}
-
-/* Contenido desplegable: se abre hacia abajo (grid 0fr → 1fr) */
-.stills-content {
-  display: grid;
-  min-height: 0;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.stills-project.is-open .stills-content {
-  grid-template-rows: 1fr;
-}
-
-.stills-content-inner {
-  overflow: hidden;
-}
-
-.stills-photos {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 4px;
-  padding: 4px 0;
-  background: #ffffff;
-}
-
-.stills-photos img {
   display: block;
-  width: 100%;
-  aspect-ratio: 3 / 4;
-  object-fit: cover;
+  pointer-events: none;
+  margin-top: clamp(10px, 1.4vw, 18px);
+  font-family: 'Spectral', Georgia, 'Times New Roman', serif;
+  font-weight: 400;
+  font-size: clamp(12px, 0.9vw, 16px);
+  line-height: 1;
+  letter-spacing: 0.025em;
+  text-align: left;
+  text-transform: uppercase;
+  color: #1a1a1a;
+}
+
+/* El video recupera sus colores al activarse. */
+.stills-cover:hover .stills-cover-img,
+.stills-project.is-active .stills-cover-img {
+  filter: none;
 }
 
 /* Textos a mano regados por la página */
@@ -358,15 +309,12 @@ export default {
 /* Celular */
 @media (max-width: 700px) {
   .stills-column {
-    --w: min(94vw, 500px, 68.8vh);
+    --w: min(100vw, 680px, 68.8vh);
   }
 
   .stills-cover {
     aspect-ratio: 4 / 5;
   }
 
-  .stills-photos {
-    grid-template-columns: 1fr;
-  }
 }
 </style>
