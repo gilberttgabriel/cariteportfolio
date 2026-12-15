@@ -27,7 +27,7 @@
           @pointerleave="onLeave(i, $event)"
         >
           <div class="stills-media">
-            <div class="stills-cover" :style="{ '--stills-poster': `url(${muxThumbnailUrl(project.playbackId)})` }">
+            <div class="stills-cover">
               <HoverHlsVideo class="stills-cover-img" :playback-id="project.playbackId" :active="i === active" :sound-enabled="soundOn === i" />
             </div>
             <button
@@ -58,7 +58,6 @@
 
 <script>
 import HoverHlsVideo from './media/HoverHlsVideo.vue'
-import { muxThumbnailUrl } from '../utils/mux'
 
 // Añadir aquí los siguientes videos con playbackId, nombre y texto.
 const PROJECTS = [
@@ -108,7 +107,6 @@ export default {
     document.removeEventListener('scroll', this.onResize, { capture: true })
   },
   methods: {
-    muxThumbnailUrl,
     updateFirstOffset() {
       const first = this.$refs.covers && this.$refs.covers[0]
       const content = first && first.querySelector('.stills-cover-wrap')
@@ -327,23 +325,6 @@ export default {
   .stills-cover {
     aspect-ratio: 3 / 5;
     max-height: calc(100vh - 120px);
-  }
-
-  .stills-cover::before {
-    content: '';
-    position: absolute;
-    inset: -20px;
-    background: center / cover no-repeat var(--stills-poster);
-    filter: blur(22px) brightness(0.5) grayscale(1);
-  }
-
-  .stills-project.is-active .stills-cover::before {
-    filter: blur(22px) brightness(0.5);
-  }
-
-  .stills-cover .stills-cover-img {
-    z-index: 1;
-    object-fit: contain;
   }
 
   .stills-name,
