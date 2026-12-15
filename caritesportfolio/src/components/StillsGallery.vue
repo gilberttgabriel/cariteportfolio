@@ -309,12 +309,18 @@ export default {
 /* Celular */
 @media (max-width: 700px) {
   .stills-column {
-    --w: min(100vw, 680px, 68.8vh);
+    --w: min(calc(100vw - 24px), 640px, 142.222vh);
   }
 
   .stills-cover {
-    aspect-ratio: 4 / 5;
+    aspect-ratio: 16 / 9;
+    max-height: 80vh;
   }
 
+  .stills-name,
+  .stills-caption {
+    font-size: 14px;
+    line-height: 1.15;
+  }
 }
 </style>
