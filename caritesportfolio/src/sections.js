@@ -1,5 +1,5 @@
 // Páginas internas. El router crea una ruta por cada una.
-// bg: fondo de la página (opcional). img: foto de su galería.
+// bg: fondo de la página (opcional).
 // Opcionales para fondos que no son textura:
 //   bgColor: color debajo del fondo. bgSize: 'contain' lo muestra completo
 //   (por defecto cubre la pantalla). light: fondo claro.
@@ -12,8 +12,7 @@ export default [
     // Videos con portadas que se revelan al pasar el cursor.
     bgColor: '#ffffff',
     light: true,
-    videos: true,
-    img: '/fotosimg.jpg'
+    videos: true
   },
   {
     name: 'stills',
@@ -22,8 +21,7 @@ export default [
     bgColor: '#ffffff',
     light: true,
     // Fotografías servidas desde ImageKit.
-    photos: true,
-    img: '/directimg.jpg'
+    photos: true
   },
   {
     name: 'bio',
@@ -31,16 +29,14 @@ export default [
     // Manifiesto: dos textos y una foto en diagonal sobre blanco
     bgColor: '#ffffff',
     light: true,
-    manifesto: true,
-    img: '/bioimg.jpg'
+    manifesto: true
   },
   {
     name: 'contacto',
     to: '/contacto',
-    // Teléfono, Instagram y correo en escalera sobre blanco
+    // Instagram y correo en escalera sobre blanco
     bgColor: '#ffffff',
     light: true,
-    contact: true,
-    img: '/contactimg.jpg'
+    contact: true
   }
 ]

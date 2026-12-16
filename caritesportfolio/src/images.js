@@ -5,11 +5,7 @@ const WIDTHS = {
   '/direct/1.jpg': [450, 900],
   '/direct/2.jpg': [800, 1600],
   '/direct/3.jpg': [600, 1201],
-  '/direct/4.jpg': [600, 1201],
-  '/fotosimg.jpg': [533, 1080],
-  '/contactimg.jpg': [593, 1065],
-  '/redesimg.jpeg': [707, 798],
-  '/directimg.jpg': [533, 829]
+  '/direct/4.jpg': [600, 1201]
 }
 
 // srcset de una imagen, o undefined si no tiene versión liviana

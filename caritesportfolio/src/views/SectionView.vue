@@ -61,7 +61,6 @@ export default {
     bgSize: { type: String, default: null },
     // Fondo claro: textos en negro
     light: { type: Boolean, default: false },
-    img: { type: String, required: true },
     // Muestra los videos de cinematography.
     videos: { type: Boolean, default: false },
     // Muestra las fotografías de Stills.

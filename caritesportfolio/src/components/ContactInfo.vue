@@ -69,11 +69,15 @@ export default {
 
 <style>
 .contact {
-  position: absolute;
-  inset: 0;
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 24px 16px;
 }
 
 /* Dos líneas escalonadas, centradas como bloque */
@@ -81,6 +85,7 @@ export default {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  max-width: 100%;
   font-family: 'Spectral', Georgia, 'Times New Roman', serif;
   font-size: clamp(12px, 1.25vw, 18px);
   line-height: 1.5;
@@ -106,6 +111,10 @@ export default {
 
 .contact-line--2 {
   margin-left: 4em;
+}
+
+@media (max-width: 700px) {
+  .contact-line--2 { margin-left: min(4em, 12vw); }
 }
 
 .contact-dot {
