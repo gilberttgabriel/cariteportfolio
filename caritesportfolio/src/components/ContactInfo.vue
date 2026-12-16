@@ -42,9 +42,8 @@ export default {
   name: 'ContactInfo',
   data() {
     return {
-      phone: '+58 203 371 7652',
-      instagram: 'snunezz_',
-      email: 'santiagonuñez@lerolero.com',
+      instagram: 'carite.lms',
+      email: 'caritefilms@gmail.com',
       copied: false
     }
   },
