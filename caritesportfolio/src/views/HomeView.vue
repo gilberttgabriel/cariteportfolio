@@ -81,7 +81,6 @@ export default {
         { label: 'revisitando', kind: 'small', x: 2.8, y: 92, m: [6, 90] },
         { label: 'mis memorias', kind: 'small', x: 11.3, y: 93.6, m: [30, 92.3] },
         { label: 'constantemente', kind: 'small', x: 20.4, y: 92, m: [56, 90] },
-        { label: 'descalzo', kind: 'small', x: 2.8, y: 95.3, m: [6, 94.6] },
         { label: 'por  el eterno caribe.', kind: 'small', x: 18.4, y: 95.3, m: [44, 94.6] }
       ]
     }
