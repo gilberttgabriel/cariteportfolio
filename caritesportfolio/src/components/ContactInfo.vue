@@ -1,28 +1,18 @@
 <template>
-  <!-- Contacto: tres líneas en escalera, centradas en la pantalla, con un
-       punto rojo antes del teléfono y otro después del correo -->
+  <!-- Contacto: Instagram y correo en escalera, centrados en la pantalla -->
   <div class="contact">
     <div class="contact-lines">
-      <!-- Teléfono: abre el chat de WhatsApp -->
       <a
         class="contact-line"
-        :href="'https://wa.me/' + phone.replace(/\D/g, '')"
-        target="_blank"
-        rel="noopener"
-      >
-        <span class="contact-dot"></span>{{ phone }}
-      </a>
-      <a
-        class="contact-line contact-line--2"
         :href="'https://www.instagram.com/' + instagram"
         target="_blank"
         rel="noopener"
-      >@{{ instagram }}</a>
+      ><span class="contact-dot"></span>@{{ instagram }}</a>
       <!-- Correo: al hacer clic se copia la dirección; el punto rojo titila
            para confirmarlo, sin cambiar el texto ni el diseño -->
       <button
         type="button"
-        class="contact-line contact-line--3"
+        class="contact-line contact-line--2"
         :class="{ 'is-copied': copied }"
         title="copiar correo"
         @click="copyEmail"
@@ -42,7 +32,7 @@ export default {
   name: 'ContactInfo',
   data() {
     return {
-      instagram: 'carite.lms',
+      instagram: 'carite.films',
       email: 'caritefilms@gmail.com',
       copied: false
     }
@@ -86,7 +76,7 @@ export default {
   justify-content: center;
 }
 
-/* Cada línea entra un poco más a la derecha que la anterior */
+/* Dos líneas escalonadas, centradas como bloque */
 .contact-lines {
   display: flex;
   flex-direction: column;
@@ -94,8 +84,6 @@ export default {
   font-family: 'Spectral', Georgia, 'Times New Roman', serif;
   font-size: clamp(12px, 1.25vw, 18px);
   line-height: 1.5;
-  /* Corre el bloque a la izquierda para que la escalera quede centrada */
-  margin-left: -6em;
 }
 
 .contact-line {
@@ -117,11 +105,7 @@ export default {
 }
 
 .contact-line--2 {
-  margin-left: 7.4em;
-}
-
-.contact-line--3 {
-  margin-left: 10.4em;
+  margin-left: 4em;
 }
 
 .contact-dot {
@@ -149,10 +133,4 @@ export default {
   }
 }
 
-/* Celular: sin el corrimiento, el bloque entra completo y centrado */
-@media (max-width: 700px) {
-  .contact-lines {
-    margin-left: 0;
-  }
-}
 </style>
