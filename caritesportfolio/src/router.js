@@ -23,7 +23,7 @@ const router = createRouter({
   routes
 })
 
-const siteUrl = 'https://caritefilms.com'
+const siteUrl = 'https://www.caritefilms.com'
 const pageMeta = {
   '/': ['Santiago Núñez — Dirección de fotografía y cine', 'Portafolio de Santiago Núñez, director de fotografía en Caracas: cinematografía, videos musicales y fotografía.'],
   '/cinematography': ['Cinematography / DoP — Santiago Núñez', 'Videos y proyectos de cinematografía de Santiago Núñez. Dirección de fotografía, edición y color.'],
