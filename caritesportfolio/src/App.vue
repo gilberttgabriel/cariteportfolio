@@ -28,10 +28,12 @@
       <p v-else class="welcome-enter" :class="{ 'is-off': !blinkOn }">{{ enterText }}</p>
     </div>
   </Transition>
+  <Analytics />
 </template>
 
 <script>
 import { computed } from 'vue'
+import { Analytics } from '@vercel/analytics/vue'
 import WelcomeSnake from './components/WelcomeSnake.vue'
 
 // Duración del zoom de entrada del inicio (debe coincidir con .home-screen)
@@ -46,7 +48,7 @@ const BLINK_MS = 1000
 
 export default {
   name: 'App',
-  components: { WelcomeSnake },
+  components: { WelcomeSnake, Analytics },
   provide() {
     return {
       // Se cerró el welcome: los textos del inicio empiezan a aparecer
