@@ -7,7 +7,7 @@ export const IMAGE_PRESETS = Object.freeze({
   expanded: Object.freeze({ width: 2560, quality: 95 })
 })
 
-const DEFAULT_ENDPOINT = process.env.VUE_APP_IMAGEKIT_URL_ENDPOINT || ''
+const DEFAULT_ENDPOINT = process.env.VUE_APP_IMAGEKIT_URL_ENDPOINT || 'https://ik.imagekit.io/ib8un7tux'
 const MAX_WIDTH = 8192
 
 function endpointUrl(endpoint) {
