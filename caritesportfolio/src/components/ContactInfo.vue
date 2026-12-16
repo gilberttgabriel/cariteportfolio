@@ -20,6 +20,15 @@
         {{ email }}<span class="contact-dot"></span>
       </button>
     </div>
+    <a
+      class="contact-credit"
+      href="https://gilbertosworldwideweb.com"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      <span>desarrollado por Gilberto</span>
+      <img src="/gilberto-eyes.png" alt="" aria-hidden="true">
+    </a>
   </div>
 </template>
 
@@ -134,6 +143,38 @@ export default {
 /* Confirmación de copiado: el punto titila tres veces, con cortes secos */
 .contact-line.is-copied .contact-dot {
   animation: contact-copied 0.4s steps(1) 3;
+}
+
+.contact-credit {
+  position: absolute;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #1a1a1a;
+  font-family: 'Spectral', Georgia, 'Times New Roman', serif;
+  font-size: 12px;
+  text-decoration: none;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.contact-credit img {
+  display: block;
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+
+.contact-credit span {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.contact-credit:hover,
+.contact-credit:focus-visible {
+  opacity: 0.6;
 }
 
 @keyframes contact-copied {
