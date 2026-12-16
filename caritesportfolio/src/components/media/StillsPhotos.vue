@@ -153,11 +153,16 @@ export default {
   mounted() {
     window.addEventListener('keydown', this.onKeydown)
     window.addEventListener('resize', this.measureStage)
+    if (typeof ResizeObserver !== 'undefined') {
+      this.stageObserver = new ResizeObserver(this.measureStage)
+      this.stageObserver.observe(this.$refs.stage)
+    }
     this.measureStage()
   },
   beforeUnmount() {
     window.removeEventListener('keydown', this.onKeydown)
     window.removeEventListener('resize', this.measureStage)
+    this.stageObserver?.disconnect()
   },
   methods: {
     measureStage() {
@@ -171,7 +176,7 @@ export default {
       if (!width || !height) return 0
       const requested = width * card.w / 100
       if (card.right) return Math.min(requested, height * .36 * card.photo.width / card.photo.height)
-      if (card.bottom) return requested
+      if (card.bottom) return Math.min(requested, height * card.photo.width / card.photo.height)
       const availableHeight = height * (1 - card.y / 100)
       return Math.min(requested, availableHeight * card.photo.width / card.photo.height)
     },
@@ -228,14 +233,14 @@ export default {
       const height = width * card.photo.height / card.photo.width
       const baseX = card.right ? panel.width - width : panel.width * card.x / 100
       const baseY = card.bottom ? panel.height - height : panel.height * card.y / 100
-      const visible = 32
+      const keepWhole = window.innerWidth <= 700
       const x = this.drag.offset.x + event.clientX - this.drag.x
       const y = this.drag.offset.y + event.clientY - this.drag.y
       this.offsets = {
         ...this.offsets,
         [index]: {
-          x: Math.max(visible - baseX - width, Math.min(panel.width - visible - baseX, x)),
-          y: Math.max(visible - baseY - height, Math.min(panel.height - visible - baseY, y))
+          x: Math.max((keepWhole ? 0 : 32 - width) - baseX, Math.min(panel.width - (keepWhole ? width : 32) - baseX, x)),
+          y: Math.max((keepWhole ? 0 : 32 - height) - baseY, Math.min(panel.height - (keepWhole ? height : 32) - baseY, y))
         }
       }
     },
@@ -421,22 +426,30 @@ export default {
   .stills-experience {
     display: flex;
     flex-direction: column;
-    height: auto;
-    min-height: 100vh;
-    overflow: visible;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
   }
 
-  .stills-sidebar { min-height: 320px; padding: 20px 16px; }
+  .stills-sidebar {
+    box-sizing: border-box;
+    flex: 0 0 clamp(215px, 35dvh, 290px);
+    min-height: 0;
+    padding: 14px 16px 12px;
+  }
   .stills-wordmark { font-size: clamp(32px, 9vw, 54px); }
   .project-row { grid-template-columns: minmax(0, 1fr) 45px 78px; font-size: 9px; }
-  .stills-credit { margin-top: 16px; }
-  .stills-stage { flex: 0 0 auto; height: 62vh; min-height: 350px; }
-  .slide-media { width: 78%; max-height: 52vh; }
-  .slide-media.is-portrait { width: 58%; }
-  .slide-media :deep(.optimized-image) { max-height: 52vh; }
+  .stills-credit { margin-top: 8px; }
+  .stills-stage { flex: 1 1 auto; min-height: 0; }
+  .stills-slideshow { box-sizing: border-box; padding: 36px 36px 28px; }
+  .slide-media,
+  .slide-media.is-portrait { display: flex; align-items: center; width: 100%; height: 100%; min-width: 0; min-height: 0; max-height: none; }
+  .slide-media :deep(.optimized-image) { width: 100%; height: 100%; max-height: none; aspect-ratio: auto !important; }
+  .slide-media :deep(img) { object-fit: contain; }
   .slide-prev { left: 1%; }
   .slide-next { right: 1%; }
-  .slide-arrow { width: 32px; }
-  .slide-arrow { font-size: 26px; }
+  .slide-arrow { width: 32px; font-size: 26px; }
+  .back-to-collage { top: 6px; right: 12px; }
+  .slide-count { bottom: 8px; }
 }
 </style>

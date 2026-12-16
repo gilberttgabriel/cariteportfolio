@@ -284,7 +284,8 @@ export default {
       }
     },
     onFullscreenChange() {
-      if (!document.fullscreenElement) this.finishFullscreen()
+      const video = this.videoAt(this.fullscreen)
+      if (!document.fullscreenElement && !video?.webkitDisplayingFullscreen) this.finishFullscreen()
     },
     onNativeFullscreenEnd(i) {
       const video = this.videoAt(i)
@@ -296,9 +297,16 @@ export default {
     },
     finishFullscreen() {
       if (this.fullscreen === -1) return
+      const video = this.videoAt(this.fullscreen)
+      if (video) {
+        video.controls = false
+        video.setAttribute('aria-hidden', 'true')
+      }
       this.fullscreen = -1
       if (this.hovered !== -1) this.active = this.hovered
-      else if (this.touch.matches) this.onScroll()
+      else if (this.touch.matches) {
+        this.$nextTick(() => requestAnimationFrame(this.onResize))
+      }
       else {
         this.active = -1
         this.soundOn = -1
@@ -340,7 +348,7 @@ export default {
 /* Se desplaza junto con la página de la sección (SectionView) */
 .stills {
   position: relative;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* Columna centrada y simétrica, casi de borde a borde. --w: ancho */
