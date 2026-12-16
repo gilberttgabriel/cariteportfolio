@@ -433,7 +433,7 @@ export default {
 
   .stills-sidebar {
     box-sizing: border-box;
-    flex: 0 0 clamp(215px, 40dvh, 320px);
+    flex: 0 0 clamp(215px, 43dvh, 340px);
     min-height: 0;
     padding: 14px 16px 12px;
   }

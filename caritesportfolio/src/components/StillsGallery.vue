@@ -620,6 +620,14 @@ export default {
 
 /* Celular */
 @media (max-width: 700px) {
+  /* Safari puede retener los gestos sobre el video tras salir del reproductor nativo. */
+  .stills-cover::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
   .stills-column {
     --w: 100vw;
   }
