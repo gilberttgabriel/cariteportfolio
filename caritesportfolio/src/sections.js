@@ -2,27 +2,27 @@
 // bg: fondo de la página (opcional). img: foto de su galería.
 // Opcionales para fondos que no son textura:
 //   bgColor: color debajo del fondo. bgSize: 'contain' lo muestra completo
-//   (por defecto cubre la pantalla). light: fondo claro. projects: galería de direct.
-//   stills: galería de Stills. contact: datos de contacto.
+//   (por defecto cubre la pantalla). light: fondo claro.
+//   videos: cinematography. photos: Stills. contact: datos de contacto.
 //   manifesto: página del manifiesto.
 export default [
   {
-    name: 'fotos',
-    to: '/fotos',
-    // Stills: proyectos con portadas que se revelan y manos que los despliegan
+    name: 'cinematography',
+    to: '/cinematography',
+    // Videos con portadas que se revelan al pasar el cursor.
     bgColor: '#ffffff',
     light: true,
-    stills: true,
+    videos: true,
     img: '/fotosimg.jpg'
   },
   {
-    name: 'direct',
-    to: '/direct',
+    name: 'stills',
+    to: '/stills',
     // Blanco puro, como la galería de referencia
     bgColor: '#ffffff',
     light: true,
-    // Galería de proyectos con notas a mano
-    projects: true,
+    // Fotografías servidas desde ImageKit.
+    photos: true,
     img: '/directimg.jpg'
   },
   {

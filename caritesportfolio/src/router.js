@@ -10,9 +10,12 @@ const TEST_PLAYBACK_ID = 'f0202t8zdZuKb0202KTWdwpoGeQ00AiM1ew02901009OsVb84iM'
 const routes = [
   { path: '/', name: 'home', component: HomeView },
   { path: '/prueba-hls', name: 'prueba-hls', component: HlsPlayer, props: (route) => ({ playbackId: route.query.playbackId || TEST_PLAYBACK_ID }) },
+  { path: '/test-images', name: 'test-images', component: () => import('./views/ImageTestView.vue') },
+  { path: '/fotos', redirect: '/cinematography' },
+  { path: '/direct', redirect: '/stills' },
   ...sections
     .filter((s) => s.to)
-    .map((s) => ({ path: s.to, name: s.name, component: SectionView, props: { bg: s.bg, bgColor: s.bgColor, bgSize: s.bgSize, light: s.light, img: s.img, projects: s.projects, stills: s.stills, contact: s.contact, manifesto: s.manifesto } }))
+    .map((s) => ({ path: s.to, name: s.name, component: SectionView, props: { bg: s.bg, bgColor: s.bgColor, bgSize: s.bgSize, light: s.light, img: s.img, videos: s.videos, photos: s.photos, contact: s.contact, manifesto: s.manifesto } }))
 ]
 
 export default createRouter({

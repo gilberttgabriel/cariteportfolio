@@ -74,8 +74,8 @@ export default {
         { label: '©SN 2026', kind: 'credit', x: 50, y: 64.5, center: true, m: [50, 52] },
         // Secciones
         { label: 'Manifiesto', kind: 'link', to: '/bio', x: 6.9, y: 68.1, m: [6, 60.5] },
-        { label: 'Cinematography / DoP', kind: 'link', to: '/fotos', x: 26.3, y: 75.6, m: [6, 68] },
-        { label: 'stills', kind: 'link', to: '/direct', x: 66, y: 80.6, m: [96, 75.5, 'r'] },
+        { label: 'Cinematography / DoP', kind: 'link', to: '/cinematography', x: 26.3, y: 75.6, m: [6, 68] },
+        { label: 'stills', kind: 'link', to: '/stills', x: 66, y: 80.6, m: [96, 75.5, 'r'] },
         { label: 'Contact', kind: 'link', to: '/contacto', x: 82.9, y: 88.5, m: [94, 83, 'r'] },
         // Poema chico, abajo a la izquierda
         { label: 'revisitando', kind: 'small', x: 2.8, y: 92, m: [6, 90] },
@@ -120,7 +120,7 @@ export default {
   },
   methods: {
     textClass(text) {
-      return ['home-' + text.kind, { 'home-center': text.center, 'home-link-fotos': text.to === '/fotos' }]
+      return ['home-' + text.kind, { 'home-center': text.center, 'home-link-cinematography': text.to === '/cinematography' }]
     },
     // Posición en computadora (--x, --y) y en celular (--mx, --my, --mtx)
     placeStyle(item) {
@@ -223,7 +223,7 @@ export default {
   transition: opacity 0.25s ease;
 }
 
-.home-link-fotos {
+.home-link-cinematography {
   font-size: clamp(20px, 3.2vw, 52px);
 }
 
@@ -298,7 +298,7 @@ export default {
     letter-spacing: -0.02em;
   }
 
-  .home-link-fotos {
+  .home-link-cinematography {
     font-size: min(8.2vw, 46px);
   }
 

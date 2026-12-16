@@ -14,8 +14,8 @@
         <span>(volver)</span>
       </div>
       <div class="section-body">
-        <DirectGallery v-if="projects" />
-        <StillsGallery v-else-if="stills" />
+        <StillsGallery v-if="videos" />
+        <StillsPhotos v-else-if="photos" />
         <ContactInfo v-else-if="contact" />
         <ManifestoInfo v-else-if="manifesto" />
       </div>
@@ -28,8 +28,8 @@
 </template>
 
 <script>
-import DirectGallery from '../components/DirectGallery.vue'
 import StillsGallery from '../components/StillsGallery.vue'
+import StillsPhotos from '../components/media/StillsPhotos.vue'
 import ContactInfo from '../components/ContactInfo.vue'
 import ManifestoInfo from '../components/ManifestoInfo.vue'
 
@@ -53,7 +53,7 @@ const flow = { cameFrom: null, returning: false }
 
 export default {
   name: 'SectionView',
-  components: { DirectGallery, StillsGallery, ContactInfo, ManifestoInfo },
+  components: { StillsGallery, StillsPhotos, ContactInfo, ManifestoInfo },
   props: {
     // Sin fondo, la página queda en blanco hueso
     bg: { type: String, default: null },
@@ -62,10 +62,10 @@ export default {
     // Fondo claro: textos en negro
     light: { type: Boolean, default: false },
     img: { type: String, required: true },
-    // Muestra la galería de proyectos (solo en direct)
-    projects: { type: Boolean, default: false },
-    // Muestra la galería de Stills (solo en fotos)
-    stills: { type: Boolean, default: false },
+    // Muestra los videos de cinematography.
+    videos: { type: Boolean, default: false },
+    // Muestra las fotografías de Stills.
+    photos: { type: Boolean, default: false },
     // Muestra los datos de contacto (solo en contacto)
     contact: { type: Boolean, default: false },
     // Muestra el manifiesto (solo en bio)

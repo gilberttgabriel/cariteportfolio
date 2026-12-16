@@ -5,7 +5,7 @@
     @transitionend.self="finishIntro"
   >
     <!-- El inicio no lleva el ícono (como la referencia) -->
-    <header v-show="$route.path !== '/'" class="site-header">
+    <header v-show="$route.path !== '/' && $route.path !== '/stills'" class="site-header">
       <RouterLink to="/">
         <img class="site-icon" src="/Subject.png" alt="Carites">
       </RouterLink>

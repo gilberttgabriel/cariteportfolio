@@ -43,8 +43,11 @@
               />
             </div>
             <div class="stills-controls" role="group" :aria-label="'Controles de ' + project.name" @focusin="onFocus(i)" @focusout="onBlur(i)">
-              <button type="button" class="stills-control" :aria-label="playing[i] ? 'Pausar video' : 'Reproducir video'" :disabled="!times[i].duration" @click="togglePlayback(i)">
-                {{ playing[i] ? 'Ⅱ' : '▷' }}
+              <button type="button" class="stills-control stills-play" :aria-label="playing[i] ? 'Pausar video' : 'Reproducir video'" :disabled="!times[i].duration" @click="togglePlayback(i)">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path v-if="playing[i]" d="M6 4h4v16H6zm8 0h4v16h-4z" />
+                  <path v-else d="M6 3.5v17l14-8.5z" />
+                </svg>
               </button>
               <button type="button" class="stills-control stills-skip" aria-label="Retroceder 10 segundos" :disabled="!times[i].duration" @click="seekBy(i, -10)">↶10</button>
               <input
@@ -111,6 +114,48 @@ const PROJECTS = [
     name: 'Teaser V-11 Vindicta Studios 2026',
     playbackId: '01900pGNYFOQXD19tCBhJ57xt26rZ4B004dUo48vJuHuFs',
     text: 'Hice:\nDirección, Edit & Color',
+    notes: []
+  },
+  {
+    name: "The road to Juno's from home. Casabana & Mario Puglia 2026",
+    playbackId: 'xhGndvwBu00JJDNa55b4RPaxp3HgdtdIdeVBi2jLFU5s',
+    text: 'Hice:\nDirección de Fotografía, Edit & Color',
+    notes: []
+  },
+  {
+    name: 'Fashion Film Casabana 2025',
+    playbackId: 'PE2ygoSoXuAdV7FSmFahUvIi3AMs8DCPSDNSTpsAN3A',
+    text: 'Hice:\nCo-Dirección, Dirección de Fotografía, Edit & Color',
+    notes: []
+  },
+  {
+    name: 'Mishori - Baskiat (VISUALIZER) 2025',
+    playbackId: 'jK5p5AcAr9TJfas9juupk6THL01lgtgNmZ23LfiYVA0100',
+    text: 'Hice:\nDirección, Dirección de Fotografía',
+    notes: []
+  },
+  {
+    name: 'Platos Rotos - Baskiat ft Maya Endo (VISUALIZER) 2025',
+    playbackId: 'JiTefLrOxS01vICRmn7n1R73J81chf7DibYnWuvBGlAQ',
+    text: 'Hice:\nDirección, Dirección de Fotografía',
+    notes: []
+  },
+  {
+    name: 'vision board - Mario Puglia (Video Oficial) 2025',
+    playbackId: 'ZNI02h01YyZcYfkj018ejT5LnyILks01U91LC7vi9GeJ4wI',
+    text: 'Hice:\nDirección, Dirección de Fotografía, Edit & Color.',
+    notes: []
+  },
+  {
+    name: 'Emociones - Mario Puglia (Video Oficial) 2025',
+    playbackId: 'EP4dAUXYYCEnkciBWFkIV901NJQOCLFOjMel4KPxDctg',
+    text: 'Hice:\nCo-Dirección, Dirección de Fotografía, Edit',
+    notes: []
+  },
+  {
+    name: 'DE NUEVO - Mario Puglia ft Dromedarios Mágicos (VISUALIZER) 2025',
+    playbackId: 'ha4yzswSQ1Y00eTcuOLkukPDbX97nmI3GKOR2mGsHrZY',
+    text: 'Hice:\nDirección, Dirección de Fotografía, Edit & Color',
     notes: []
   }
 ]
@@ -370,7 +415,7 @@ export default {
   align-items: center;
   gap: clamp(3px, 0.8vw, 10px);
   padding: 4px 6px;
-  background: rgba(0, 0, 0, 0.38);
+  background: transparent;
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.15s ease;
@@ -401,6 +446,24 @@ export default {
   cursor: pointer;
 }
 
+.stills-controls .stills-control {
+  display: none;
+}
+
+.stills-play svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+.stills-media:fullscreen .stills-controls {
+  background: rgba(0, 0, 0, 0.38);
+}
+
+.stills-media:fullscreen .stills-controls .stills-control {
+  display: inline-flex;
+}
+
 .stills-controls button:disabled {
   opacity: 0.5;
   cursor: default;
@@ -417,11 +480,16 @@ export default {
 }
 
 .stills-seek {
+  display: none;
   flex: 1 1 auto;
   min-width: 36px;
   margin: 0;
   accent-color: #fff;
   cursor: pointer;
+}
+
+.stills-media:fullscreen .stills-seek {
+  display: block;
 }
 
 .stills-seek:disabled {
@@ -430,6 +498,7 @@ export default {
 }
 
 .stills-time {
+  display: none;
   color: #fff;
   font-family: 'Spectral', Georgia, serif;
   font-size: 12px;
@@ -437,8 +506,13 @@ export default {
   text-shadow: 0 1px 3px #000;
 }
 
+.stills-media:fullscreen .stills-time {
+  display: inline;
+}
+
 .stills-sound {
   gap: 3px;
+  margin-left: auto;
   transform: rotate(-4deg);
 }
 
@@ -514,6 +588,28 @@ export default {
   opacity: 0.85;
 }
 
+@media (min-width: 701px) {
+  .stills-controls {
+    background: rgba(0, 0, 0, 0.38);
+  }
+
+  .stills-controls .stills-skip {
+    display: inline-flex;
+  }
+
+  .stills-controls .stills-play {
+    display: inline-flex;
+  }
+
+  .stills-seek {
+    display: block;
+  }
+
+  .stills-time {
+    display: inline;
+  }
+}
+
 /* Celular */
 @media (max-width: 700px) {
   .stills-column {
@@ -535,7 +631,7 @@ export default {
     line-height: 1;
   }
 
-  .stills-time,
+  .stills-media:fullscreen .stills-time,
   .stills-sound span {
     display: none;
   }
