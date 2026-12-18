@@ -36,8 +36,9 @@
     },
     {
         "src":  "stills/R1-08552-0033.JPG",
-        "width":  3637,
-        "height":  2433
+        "width":  2433,
+        "height":  3637,
+        "rotation":  -90
     },
     {
         "src":  "stills/R1-08552-0036.JPG",

@@ -1,5 +1,5 @@
 <template>
-  <div class="optimized-image" :class="{ 'has-ratio': hasRatio }" :style="frameStyle">
+  <div class="optimized-image" :class="{ 'has-ratio': hasRatio, 'is-rotated': rotation !== 0 }" :style="frameStyle">
     <img
       v-if="displaySrc"
       :key="displaySrc"
@@ -12,7 +12,7 @@
       :loading="priority || !lazy ? 'eager' : 'lazy'"
       decoding="async"
       :fetchpriority="priority ? 'high' : undefined"
-      :style="{ objectFit: fit }"
+      :style="imageStyle"
       @error="handleError"
     >
     <span v-else class="placeholder" role="img" :aria-label="alt || 'Imagen no disponible'">
@@ -37,7 +37,8 @@ export default {
     lazy: { type: Boolean, default: true },
     priority: { type: Boolean, default: false },
     fallback: { type: String, default: '' },
-    fit: { type: String, default: 'contain', validator: value => ['contain', 'cover'].includes(value) }
+    fit: { type: String, default: 'contain', validator: value => ['contain', 'cover'].includes(value) },
+    rotation: { type: Number, default: 0, validator: value => [0, -90, 90].includes(value) }
   },
   data() {
     return { failed: false, fallbackFailed: false }
@@ -48,6 +49,14 @@ export default {
     },
     frameStyle() {
       return this.hasRatio ? { aspectRatio: `${this.width} / ${this.height}` } : {}
+    },
+    imageStyle() {
+      return {
+        objectFit: this.fit,
+        transform: this.rotation && this.hasRatio
+          ? `rotate(${this.rotation}deg) scale(${this.height / this.width})`
+          : undefined
+      }
     },
     generatedSrc() {
       try {
@@ -112,6 +121,8 @@ export default {
   inset: 0;
   height: 100%;
 }
+
+.optimized-image.is-rotated { overflow: hidden; }
 
 .placeholder {
   display: flex;

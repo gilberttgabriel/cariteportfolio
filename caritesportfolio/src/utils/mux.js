@@ -6,7 +6,7 @@ function validPlaybackId(playbackId) {
 }
 
 export function muxStreamUrl(playbackId) {
-  return `https://stream.mux.com/${validPlaybackId(playbackId)}.m3u8`
+  return `https://stream.mux.com/${validPlaybackId(playbackId)}.m3u8?min_resolution=2160p`
 }
 
 export function muxThumbnailUrl(playbackId) {
